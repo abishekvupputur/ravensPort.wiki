@@ -21,7 +21,7 @@ The full app — Proton Pass and mTLS included. Upgrades come with `winget upgra
 This is the same Inno installer the Releases page carries, so everything in
 [From a release](#from-a-release) below applies to it: per-user, no elevation prompt, no .NET to
 install. winget verifies the download against the SHA256 in the published manifest before running
-it. The manifests live in [packaging/winget/](packaging/winget/), versioned with the code that
+it. The manifests live in [packaging/winget/](https://github.com/abishekvupputur/ravensPort/tree/main/packaging/winget), versioned with the code that
 built the installer they describe.
 
 One thing worth knowing: **RavensPort will not install over a copy of itself that is running**, so
@@ -70,7 +70,7 @@ switched on serves plain `http://127.0.0.1` and says so in the activity log, and
 needs its endpoint's proxy key. A vault last written by the Proton Pass backend is simply not read
 there.
 
-See [docs/STORE-MSIX.md](docs/STORE-MSIX.md) for how the two builds are produced.
+See [docs/STORE-MSIX.md](https://github.com/abishekvupputur/ravensPort/blob/main/docs/STORE-MSIX.md) for how the two builds are produced.
 
 ### From source
 

@@ -43,16 +43,16 @@ $env:RAVENSPORT_SYSTEM_TEST_ACK = 'i-understand-this-erases-the-ravensport-vault
 ./coverage.ps1
 ```
 
-Read [tests/RavensPort.SystemTests/README.md](tests/RavensPort.SystemTests/README.md) before doing
+Read [tests/RavensPort.SystemTests/README.md](https://github.com/abishekvupputur/ravensPort/blob/main/tests/RavensPort.SystemTests/README.md) before doing
 that — the system suite erases every RavensPort item in the vault the token reaches. Without both
 variables the script skips it and says so, rather than reporting half a figure as the whole one.
 
 Only `RavensPort.Core` is measured. `RavensPort.App` is WPF that no test project references, so
 including it would add a fixed block of zeroes that hides real movement in `Core`; the reasoning is
-written out in [coverlet.runsettings](coverlet.runsettings), which both runs share so the two halves
+written out in [coverlet.runsettings](https://github.com/abishekvupputur/ravensPort/blob/main/coverlet.runsettings), which both runs share so the two halves
 can legitimately be merged.
 
-In CI, [.github/workflows/coverage.yml](.github/workflows/coverage.yml) does the same thing across
+In CI, [.github/workflows/coverage.yml](https://github.com/abishekvupputur/ravensPort/blob/main/.github/workflows/coverage.yml) does the same thing across
 two workflows: it runs the unit suite itself, waits for `system-approval.yml` to finish on the same
 commit, merges both, and publishes the percentage as a job summary and to
 [SonarCloud](https://sonarcloud.io/project/overview?id=abishekvupputur_ravensPort). The summary
@@ -71,7 +71,7 @@ dotnet publish src/RavensPort.App/RavensPort.App.csproj -p:PublishProfile=win-x6
 
 Produces a self-contained `RavensPort.exe` (~180 MB, runtime bundled) under
 `src/RavensPort.App/bin/Release/net10.0-windows/publish/win-x64/`. See
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) before redistributing — it bundles components
+[THIRD-PARTY-NOTICES.md](https://github.com/abishekvupputur/ravensPort/blob/main/THIRD-PARTY-NOTICES.md) before redistributing — it bundles components
 whose licenses require their notices travel along.
 
 ### Building the Store variant
@@ -81,8 +81,8 @@ dotnet build RavensPort.slnx -p:StoreBuild=true -m:1
 ```
 
 Defines `STORE_BUILD`, which drops Proton Pass and mTLS — see
-[`BuildProfile`](src/RavensPort.Core/BuildProfile.cs) and
-[docs/STORE-MSIX.md](docs/STORE-MSIX.md). It must be a command-line property, not a publish-profile
+[`BuildProfile`](https://github.com/abishekvupputur/ravensPort/blob/main/src/RavensPort.Core/BuildProfile.cs) and
+[docs/STORE-MSIX.md](https://github.com/abishekvupputur/ravensPort/blob/main/docs/STORE-MSIX.md). It must be a command-line property, not a publish-profile
 one: profile properties do not cross a `ProjectReference`, so setting it there would build
 `RavensPort.App` with the features removed and `RavensPort.Core` with them still in. The packaging
 scripts check the built product name and refuse the wrong build in either direction.

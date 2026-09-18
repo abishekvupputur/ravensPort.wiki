@@ -3,7 +3,7 @@
 > **Not in the Microsoft Store build.** Store certification rejected certificate generation under
 > policies 10.2.10 and 10.2.10.1, so the Store package has no mTLS, no Client Certificate card, and
 > no certificate-minting code. Install from a release if you need it — see
-> [docs/STORE-MSIX.md](docs/STORE-MSIX.md).
+> [docs/STORE-MSIX.md](https://github.com/abishekvupputur/ravensPort/blob/main/docs/STORE-MSIX.md).
 
 Optional, off by default. Turn on **Require mTLS for all routes and funnels** on the Settings tab
 and the proxy switches from `http://127.0.0.1:5559` to **`https://127.0.0.1:5559`** and demands a
