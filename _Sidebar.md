@@ -11,4 +11,5 @@
 - [Where your configuration lives](Configuration-and-storage)
 - [Logs](Logs)
 - [Building](Building)
+- [Linux build (Upcoming in v5.0.0)](Linux-build-%28Upcoming-in-v5.0.0%29)
 - [Troubleshooting](Troubleshooting)
