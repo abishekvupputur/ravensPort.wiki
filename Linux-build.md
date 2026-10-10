@@ -1,14 +1,12 @@
-# Linux build (Upcoming in v5.0.0)
+# Linux build
 
-> **Experimental, and not released yet.** RavensPort 5.0.0 replaces the WPF interface with Avalonia
-> and adds a Debian/Ubuntu package. Windows remains the supported target: it is what the releases
-> carry, what the Microsoft Store package is, and what the approval suite runs against. The Linux
-> build compiles, packages, installs and runs — CI builds and tests it on every pull request — but
-> it has had far less use. Treat it as something to try rather than something to depend on, and
-> report what breaks.
-
-There is no `.deb` on the [Releases page](https://github.com/abishekvupputur/ravensPort/releases)
-yet, so for now the package is built from a checkout of the `feat/cross-platform-compile` branch.
+> **Experimental.** Since 5.0.0 RavensPort uses Avalonia instead of WPF and ships a Debian/Ubuntu
+> package. Since 5.0.1 there are two packages: `amd64` for x86-64 and `arm64` for 64-bit Arm, which
+> includes a Raspberry Pi running 64-bit Raspberry Pi OS. Windows is still the supported target: the
+> Microsoft Store package and the approval suite are Windows-only. CI builds, installs and tests the
+> Linux packages on every pull request, on both architectures, but they have had far less use.
+> Treat the Linux build as something to try rather than something to depend on, and report what
+> breaks.
 
 ## What is different from Windows
 
@@ -25,38 +23,29 @@ same. What differs is everything that touches the desktop:
 
 **The keyring is a weaker promise than Hello.** The keyring encrypts the key at rest, so reading the
 disk does not reveal it, but it is unlocked with your login and normally stays unlocked — any
-process running as you can ask for the key back without a prompt. The Proton Pass card on the setup
-page still uses some Windows Hello wording on Linux; the key is not protected by a gesture there.
-
-## Build the package
-
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), Go (the version in
-`src/OnePasswordNative/go.mod`) with a C compiler for cgo, and `dpkg-dev`:
-
-```bash
-sudo apt install -y build-essential dpkg-dev
-git clone https://github.com/abishekvupputur/ravensPort.git
-cd ravensPort
-git checkout feat/cross-platform-compile
-packaging/build-deb.sh            # or: packaging/build-deb.sh 5.0.0
-```
-
-That writes `packaging/ravensport_<version>_amd64.deb`. It is self-contained — the .NET runtime
-travels inside it — and it builds `libonepassword.so` from the same Go source as the Windows DLL.
-
-**No Go toolchain?** `SKIP_ONEPASSWORD=1 packaging/build-deb.sh` builds without it. The package then
-has no 1Password backend (Proton Pass still works), so it is for trying the app, not for releasing.
-Without the variable the script stops with a message if Go is missing.
-
-Building leaves your checkout as it found it: the script restores the `packages.lock.json` files it
-would otherwise change, so a build never dirties the tree.
+process running as you can ask for the key back without a prompt.
 
 ## Install
 
-Use `apt` rather than `dpkg -i`, so the dependencies are resolved instead of merely reported:
+From the RavensPort apt repository, so `apt upgrade` keeps it current. apt picks the package for
+your architecture:
 
 ```bash
-sudo apt install ./packaging/ravensport_5.0.0_amd64.deb
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://abishekvupputur.github.io/ravensPort/apt/ravensport.asc \
+  | sudo tee /etc/apt/keyrings/ravensport.asc > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/ravensport.asc] https://abishekvupputur.github.io/ravensPort/apt ./" \
+  | sudo tee /etc/apt/sources.list.d/ravensport.list
+sudo apt update
+sudo apt install ravensport
+```
+
+Or download `ravensport_<version>_amd64.deb` or `ravensport_<version>_arm64.deb` from the
+[Releases page](https://github.com/abishekvupputur/ravensPort/releases) and install it with `apt`
+rather than `dpkg -i`, so the dependencies are resolved instead of merely reported:
+
+```bash
+sudo apt install ./ravensport_5.0.1_arm64.deb
 ```
 
 | | |
@@ -67,6 +56,30 @@ sudo apt install ./packaging/ravensport_5.0.0_amd64.deb
 
 Start it from your launcher or with `ravensport`. From there it is the same as on Windows: the setup
 page opens, and the proxy starts once a vault is connected (`http://127.0.0.1:5559` by default).
+
+## Build the package
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), Go (the version in
+`src/OnePasswordNative/go.mod`) with a C compiler for cgo, and `dpkg-dev`:
+
+```bash
+sudo apt install -y build-essential dpkg-dev
+git clone https://github.com/abishekvupputur/ravensPort.git
+cd ravensPort
+packaging/build-deb.sh            # or: packaging/build-deb.sh 5.0.1
+```
+
+That writes `packaging/ravensport_<version>_<arch>.deb` for the machine it runs on, `amd64` or
+`arm64`. It does not cross-compile: build on an arm64 machine to get an arm64 package. The package
+is self-contained, so the .NET runtime travels inside it, and it builds `libonepassword.so` from the
+same Go source as the Windows DLL.
+
+**No Go toolchain?** `SKIP_ONEPASSWORD=1 packaging/build-deb.sh` builds without it. The package then
+has no 1Password backend (Proton Pass still works), so it is for trying the app, not for releasing.
+Without the variable the script stops with a message if Go is missing.
+
+Building leaves your checkout as it found it: the script restores the `packages.lock.json` files it
+would otherwise change, so a build never dirties the tree.
 
 ## Connect a password manager
 
@@ -114,8 +127,6 @@ Two ways in, both on the setup page:
 - **Second launch.** The activity log may record *Could not listen for a second launch*: the
   mechanism that focuses the running window when you start a second copy is not supported on Linux.
   The app runs normally; a second launch simply does not bring the first to the front.
-- **Windows wording.** Some setup text still names Windows Hello and Windows Credential Manager.
-  On Linux the equivalent is the desktop keyring.
 
 ## Building and testing on Linux
 
