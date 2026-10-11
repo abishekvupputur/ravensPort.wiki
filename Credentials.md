@@ -9,6 +9,7 @@ Pick a **Credential type** first — it decides the rest of the form.
 | **API key** | services that never offered OAuth | the key, and where it goes |
 | **OAuth2 client credentials** | machine-to-machine APIs — the app *is* the user | client ID/secret, token endpoint, scopes |
 | **Google service account** | Google Cloud and Workspace APIs, unattended | the downloaded JSON key file, scopes |
+| **Token exchange** | APIs with their own login call instead of OAuth2 | an exchange endpoint, an API key or JSON body to trade, where the token is in the response |
 
 Every kind attaches to routes identically, and all of them share two fields:
 
@@ -18,11 +19,29 @@ Every kind attaches to routes identically, and all of them share two fields:
   `X-Api-Key: <key>`.
 - **Test endpoint** (optional) — see [Testing a credential](#testing-a-credential).
 
-The last two are **app logins**: nothing opens a browser and nobody consents. They mint their own
+The last three are **app logins**: nothing opens a browser and nobody consents. They mint their own
 tokens from the stored secret, so a route can use one the moment it is saved, and re-mint when the
 token ages out — there is no refresh token and nothing to reconnect. The row's **Get token**
 button fetches one immediately, which is worth doing once so a mistyped secret is reported while
 you are still looking at the form rather than as a 401 on the first real request.
+
+### Token exchange <sub><sup>new in 4.6.0</sup></sub>
+
+For an API that predates OAuth2 or invented its own login call: RavensPort posts a secret to an
+endpoint you name and gets a token back, then attaches that token like any other credential.
+Before this, the only option for such an API was a bare API key that never refreshed.
+
+- **Exchange endpoint** — the login call, posted to once to trade the secret for a token.
+- **What gets traded** — either an **API key**, sent in a header you name with an optional value
+  prefix, or a **Request body (JSON)** posted verbatim, such as
+  `{"username": "…", "password": "…"}`. Both are stored encrypted in the vault and never shown again.
+- **Token path in response** — a dot path into the response JSON, such as `access_token` or
+  `data.token`.
+- **Expiry path** (optional, in seconds) — where the token's lifetime is. Leave it blank if the
+  response has none, and the token is treated as never expiring.
+
+Like the other app logins it has no refresh token: when the token ages out, RavensPort trades the
+secret again.
 
 ### API key
 

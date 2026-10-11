@@ -1,5 +1,8 @@
 # Troubleshooting
 
+On Linux, also see [Linux build: known rough edges](Linux-build#known-rough-edges) — the tray, a
+second launch, and where `pass-cli` and `op` have to be installed.
+
 **A funnel source shows an error after Refresh.** The message is the upstream's. A route-backed
 source also needs its route to exist and be enabled.
 

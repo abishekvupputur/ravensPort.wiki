@@ -2,7 +2,8 @@
 
 ## Requirements
 
-- Windows 10/11
+- Windows 10/11 — or, experimentally, 64-bit Debian or Ubuntu on x86-64 or Arm; see
+  [Linux build](Linux-build), which covers installing there
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or newer — only to build from
   source; released binaries are self-contained
 
@@ -78,8 +79,13 @@ See [docs/STORE-MSIX.md](https://github.com/abishekvupputur/ravensPort/blob/main
 clean-build.bat
 ```
 
-Stops any running instance, wipes `bin`/`obj`, rebuilds, and launches. Look for the padlock in
-the system tray — left-click opens the window, right-click gives a menu.
+Stops any running instance, wipes `bin`/`obj`, builds the 1Password native library (it needs Go
+and a C compiler for cgo), runs the tests, publishes, builds the installer into `dist\`, and
+launches. The installer step needs Inno Setup (`winget install JRSoftware.InnoSetup`); run
+`clean-build.bat nosetup` to skip it when you only want to run the app. Look for the RavensPort
+icon in the system tray — left-click opens the window, right-click gives a menu.
+
+On Linux, build from source with `packaging/build-deb.sh` — see [Linux build](Linux-build#build-the-package).
 
 The proxy listens on **`http://127.0.0.1:5559`** by default (changeable in Settings; requires a
 restart).

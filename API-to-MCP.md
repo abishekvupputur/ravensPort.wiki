@@ -173,8 +173,8 @@ value.
 
 ### Where a manifest is stored
 
-**Manifests live on local disk, not in the vault** — `%LocalAppData%\RavensPort\manifests\bridges\`,
-one plain JSON file per bridge, unencrypted. A manifest is not secret (it never carries a
+**Manifests live on local disk, not in the vault** — `%LocalAppData%\RavensPort\manifests\bridges\`
+(`~/.local/share/RavensPort/manifests/bridges/` on Linux), one plain JSON file per bridge, unencrypted. A manifest is not secret (it never carries a
 credential — the route attaches one a hop later), so a vault held nothing here worth protecting,
 only a size ceiling nobody could see coming: at least one real backend (Proton Pass, measured
 directly) rejects an item's content past a few tens of KB, well under what a manifest is allowed to

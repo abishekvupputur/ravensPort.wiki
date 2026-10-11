@@ -1,8 +1,8 @@
 # RavensPort
 
-A tray-resident Windows app that runs a local reverse proxy on `127.0.0.1`. It owns the
-OAuth2 flow and token lifecycle for upstream APIs and MCP servers, then lets you compose
-those servers into filtered, per-agent MCP endpoints.
+A tray-resident app for Windows, and experimentally for Linux, that runs a local reverse proxy on
+`127.0.0.1`. It owns the OAuth2 flow and token lifecycle for upstream APIs and MCP servers, then
+lets you compose those servers into filtered, per-agent MCP endpoints.
 
 ![MCP Funnel tab](https://raw.githubusercontent.com/abishekvupputur/ravensPort/main/media/mcpFunnelScreen.png)
 
@@ -80,7 +80,7 @@ spoke MCP, and plenty it could never reach on its own.
 - **Stored in your password manager** — 1Password or Proton Pass holds every secret; nothing is written to this PC (Proton Pass is not in the Microsoft Store build — [why](Installation#from-the-microsoft-store))
 - **1Password without the desktop app** — sign in with a service account token instead, so nothing
   local has to be installed, running, or unlocked; the token is kept only in memory unless you ask
-  for it to be saved behind Windows Hello
+  for it to be saved behind Windows Hello (Windows only)
 - **A proxy key per endpoint** — every route, funnel, and API bridge has its own, with its own expiry, so
   other processes on your machine cannot spend your grants and a key leaked from one client cannot
   reach the rest
@@ -90,3 +90,5 @@ spoke MCP, and plenty it could never reach on its own.
 - **Activity log** with redaction and rotation, viewable in-app
 - **Tray-resident** — starts hidden, survives provider and network errors, single-instance guard
 - **CI-published releases** with build provenance attestation
+- **Linux build** <sub><sup>new in 5.0.0, experimental</sup></sub> — a Debian/Ubuntu package for
+  `amd64` and `arm64`, installed from a signed apt repository; see [Linux build](Linux-build)

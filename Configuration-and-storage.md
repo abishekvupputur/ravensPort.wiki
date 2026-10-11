@@ -17,7 +17,9 @@ that sign-in. Neither contains any of the above. See [Logs](Logs#logs).)
 | Proton Pass<br><sub>not in the Store build</sub> | `pass-cli` | `winget install Proton.PassCLI` |
 
 RavensPort installs neither of them, and does not link to anywhere that would. It looks for the CLI,
-shows the command above if it is missing, and runs what you installed.
+shows the command above if it is missing, and runs what you installed. The install commands are the
+Windows ones; on Linux, see [Linux build](Linux-build#connect-a-password-manager), which also covers
+where a `pass-cli` or `op` has to be installed before RavensPort will run it.
 
 Open RavensPort and it walks you through the rest: sign in and set up a vault. It only ever touches
 items it created, so the vault stays safe to keep other things in.
@@ -63,13 +65,16 @@ encrypted with a key derived from a Hello signature — never in plain text, and
 this PC brings it back. That has its own consent screen, and its own credential separate from the
 Proton Pass session, so **Forget saved token** cannot sign you out of Proton Pass. The offer is not
 made where Windows Hello is unavailable — there is no plain-text fallback and there must not be one.
+That includes Linux: the desktop keyring is unlocked for the whole login session, which is not the
+same promise, so on Linux the token is never saved and is entered again after each restart.
 
 Once a token is saved, the card offers **Use the saved token** and **Forget saved token**; service
 accounts rotate, and a revoked one would otherwise fail every startup with nothing in the UI to
 clear it. **Disconnect** always drops the in-memory token, but never the saved one — that is what
 **Forget saved token** is for.
 
-Where the real `op.exe` is installed and its signature verifies, the token is passed through it
+Where the real `op.exe` is installed and its signature verifies (on Linux, an `op` in a system
+location that only an administrator can write to), the token is passed through it
 instead of the in-process SDK, so the credential lives in a child process that exits rather than in
 a library mapped into RavensPort for the rest of the run. No CLI, or one that cannot be verified,
 simply uses the SDK — the token needs no CLI at all.
@@ -202,6 +207,14 @@ lock banner: that banner interrupts you mid-task and should offer the thirty-sec
 walkthrough of creating a long-lived credential. Failing that, you can raise the auto-lock timeout in your
 manager's security settings, but that is a real trade: the timeout exists to limit how long an
 unattended machine holds your secrets decrypted. RavensPort never changes those settings for you.
+
+### Trying it without a password manager
+
+The setup page also offers **Start in single use**: RavensPort runs on memory alone, with every
+tab, route, funnel and credential working and no password manager involved or unlocked. **Nothing
+is saved.** The configuration exists only inside that process, so disconnecting on the Settings tab
+or closing RavensPort discards it. Real credentials and tokens work, but any OAuth grant you connect
+has to be connected again next time. It is for trying the app out, not for running it.
 
 ### Using one vault from two machines
 

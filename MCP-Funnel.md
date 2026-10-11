@@ -13,7 +13,7 @@ A **source** is one MCP server the funnel can draw from:
 | Kind | What it is |
 |---|---|
 | **Route (credentialed)** | An MCP server reached through one of your routes. The OAuth token is attached automatically. |
-| **API bridge** | One of your own [API to MCP](API-to-MCP#api-to-mcp-new-in-460) bridges. Its tools join the funnel like any other source's, and the credential is attached one hop further along, by the route the bridge calls. |
+| **API bridge** | One of your own [API to MCP](API-to-MCP) bridges. Its tools join the funnel like any other source's, and the credential is attached one hop further along, by the route the bridge calls. |
 | **URL (no auth)** | Any MCP server needing no credential. |
 
 An API bridge source needs both switches on: the funnel's, and **Enable API bridges** on the API to

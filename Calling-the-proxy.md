@@ -28,7 +28,7 @@ a path belonging to no route or funnel all answer the same way, so the reply can
 which endpoints exist.
 
 The key can be backed by a client certificate as well — see
-[Client certificates (mTLS)](Client-certificates#client-certificates-mtls-new-in-420).
+[Client certificates (mTLS)](Client-certificates).
 
 ### Key validity
 

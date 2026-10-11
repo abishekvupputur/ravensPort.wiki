@@ -1,20 +1,28 @@
 # Building
 
 ```
-dotnet build RavensPort.slnx -m:1
+dotnet restore RavensPort.slnx --locked-mode
+dotnet build RavensPort.slnx --no-restore
 ```
 
-`-m:1` (no parallel MSBuild) avoids an intermittent WPF markup-compile race on a freshly cleaned
-`obj/` that produces spurious `CS2001`/`MC1000` errors. `clean-build.bat` retries once for the
-same reason.
+Since 5.0.0 the UI is Avalonia rather than WPF, and every project targets two frameworks:
+`net10.0`, the portable build that Linux runs, and `net10.0-windows10.0.19041.0`, the Windows
+build with Windows Hello and the themed tray menu. Restore in locked mode: the `packages.lock.json`
+files record both frameworks, and a restore that rewrites them fails CI with `NU1004`.
+
+The 1Password desktop-app integration also needs the native library built from
+`src/OnePasswordNative` with Go and cgo (`onepassword.dll` on Windows, `libonepassword.so` on
+Linux). `clean-build.bat` and `packaging/build-deb.sh` build it for you.
 
 ### Tests
 
 ```
 dotnet test tests/RavensPort.Core.Tests/RavensPort.Core.Tests.csproj
+dotnet test tests/RavensPort.UI.Tests/RavensPort.UI.Tests.csproj
 ```
 
-877 tests, covering the OAuth and storage layers, the full HTTP method × credential placement
+`RavensPort.Core.Tests` is over a thousand tests (more on the Windows framework, which also covers
+the Windows-only code), covering the OAuth and storage layers, the full HTTP method × credential placement
 matrix against a real upstream, multi-credential routes (several headers, header + body together,
 the same credential in two slots at once, and routes attaching nothing), static API keys (forwarded
 in every permitted placement, mixed with an OAuth token on one request, and a key with a line break
@@ -23,6 +31,12 @@ was sent, the refusal of query-string credentials and of a proxy key sent in a U
 pre-2.0 store, and end-to-end funnel behaviour — including that two funnels over one upstream stay
 isolated, run in parallel, and never cross-deliver a response.
 
+`RavensPort.UI.Tests` walks the approval suite's ground through the actual Avalonia views, on both
+frameworks. It starts the app in [single use](Configuration-and-storage#trying-it-without-a-password-manager),
+so it needs no password manager and no secret and is safe to run anywhere, including on a fork's
+pull request. It cannot cover mTLS, which restarts the app and so ends a single-use session; that
+stays the approval suite's job.
+
 ### Coverage
 
 ```
@@ -30,7 +44,7 @@ isolated, run in parallel, and never cross-deliver a response.
 ```
 
 Runs the unit suite with coverage collection, merges the result, and opens an HTML report under
-`TestResults/coverage-report/`. Around 84% of lines in `RavensPort.Core`.
+`TestResults/coverage-report/`. SonarCloud currently reports around 84% of lines.
 
 The figure worth quoting is the union of both suites, because they reach the same assembly from
 opposite ends — `RavensPort.Core.Tests` through an `InMemoryVault`, `RavensPort.SystemTests` through
@@ -47,9 +61,9 @@ Read [tests/RavensPort.SystemTests/README.md](https://github.com/abishekvupputur
 that — the system suite erases every RavensPort item in the vault the token reaches. Without both
 variables the script skips it and says so, rather than reporting half a figure as the whole one.
 
-Only `RavensPort.Core` is measured. `RavensPort.App` is WPF that no test project references, so
-including it would add a fixed block of zeroes that hides real movement in `Core`; the reasoning is
-written out in [coverlet.runsettings](https://github.com/abishekvupputur/ravensPort/blob/main/coverlet.runsettings), which both runs share so the two halves
+`RavensPort.Core`, `RavensPort.UI` and the app itself are measured, now that the UI suite drives
+the real views. Generated XAML code, the tray, dialogs and window code-behind are left out, because
+no suite can reach them; the reasoning is written out in [coverlet.runsettings](https://github.com/abishekvupputur/ravensPort/blob/main/coverlet.runsettings), which both runs share so the two halves
 can legitimately be merged.
 
 In CI, [.github/workflows/coverage.yml](https://github.com/abishekvupputur/ravensPort/blob/main/.github/workflows/coverage.yml) does the same thing across
@@ -66,8 +80,11 @@ organisation implied by the project key.
 ### Publishing a standalone exe
 
 ```
-dotnet publish src/RavensPort.App/RavensPort.App.csproj -p:PublishProfile=win-x64-selfcontained -c Release
+dotnet publish src/RavensPort.App/RavensPort.App.csproj -p:PublishProfile=win-x64-selfcontained -p:TargetFramework=net10.0-windows10.0.19041.0 -c Release
 ```
+
+The project targets two frameworks, so publish has to be told which one: without
+`-p:TargetFramework` it stops with `NETSDK1129`. A publish profile cannot answer that for it.
 
 Produces a self-contained `RavensPort.exe` (~180 MB, runtime bundled) under
 `src/RavensPort.App/bin/Release/net10.0-windows/publish/win-x64/`. See
@@ -77,7 +94,7 @@ whose licenses require their notices travel along.
 ### Building the Store variant
 
 ```
-dotnet build RavensPort.slnx -p:StoreBuild=true -m:1
+dotnet build RavensPort.slnx -p:StoreBuild=true
 ```
 
 Defines `STORE_BUILD`, which drops Proton Pass and mTLS — see
@@ -93,25 +110,34 @@ Every other command on this page builds the full app, unchanged.
 
 ```
 src/RavensPort.Core/            OAuth flows, password-manager storage, YARP proxy config, MCP funnel,
-                                API to MCP bridges, activity log — no WPF dependency, just the engine
-src/RavensPort.App/             WPF tray app: hosts Kestrel + YARP in-process, tray icon, UI
+                                API to MCP bridges, activity log — no UI dependency, just the engine
+src/RavensPort.UI/              view models, with no reference to any UI framework
+src/RavensPort.App/             Avalonia tray app: hosts Kestrel + YARP in-process, tray icon, views
+src/OnePasswordNative/          Go wrapper over the 1Password SDK, built as a native library
 templates/api-mcp/              manifest starting points, and the format contract for writing one
 tools/RavensPort.ManifestCheck/ command-line manifest validator — the same rules the app applies
 tests/RavensPort.Core.Tests/    xunit tests for Core — InMemoryVault, no side effects
+tests/RavensPort.UI.Tests/      the real views, driven in single use
 tests/RavensPort.SystemTests/   the approval suite: one real 1Password vault, end to end
+packaging/                      winget manifests, the MSIX and .deb build scripts
+installer/                      the Inno Setup installer
 ```
 
 `RavensPort.App` owns the process. It starts the Kestrel/YARP host on a thread-pool task rather
-than the WPF dispatcher thread — avoiding a sync-over-async deadlock — then initializes the tray
-icon. The proxy and the UI share one DI container.
+than the UI thread, avoiding a sync-over-async deadlock, then initializes the tray icon. The proxy
+and the UI share one DI container. `RavensPort.UI` exists so the view models cannot depend on a UI
+framework: that is what made the port from WPF to Avalonia possible, and it keeps them testable.
 
 ### Releases
 
 Pushing a version tag (`v*`) runs the test suite and, only on success, builds and publishes a
 release with a provenance attestation. Nothing is released off a failing build.
 
-The installer is the only asset. The bare self-contained exe used to ship beside it, but running it
-installed nothing — no Start menu entry, no way back in after the tray menu's Exit — which is what
-Microsoft Store certification rejected. Building from source still produces that exe if you want it.
+A release carries the installer (`RavensPort-Setup-<version>.exe`), the MSIX package, and the
+`amd64` and `arm64` Linux packages. The tag also opens the winget manifest update, and
+`deb.yml` publishes the packages to the apt repository. The bare self-contained exe used to ship
+beside the installer, but running it installed nothing (no Start menu entry, no way back in after
+the tray menu's Exit), which is what Microsoft Store certification rejected. Building from source
+still produces that exe if you want it.
 
 ---
