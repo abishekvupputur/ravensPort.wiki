@@ -32,8 +32,14 @@ trust it).
   found**. A secret always stops the call at step 1. A match in step 2 or 3 stops it there when the
   step is set to Block; when the step only watches, the match is replaced with `[its name]` and the
   call goes on without it.
-- **Fails closed:** a missing or broken model, a pattern that does not compile, or a profile that no
-  longer exists blocks the call.
+- **Fails closed** — with two kinds of exception for steps that only watch:
+  - A profile that no longer exists always blocks the call.
+  - A pattern that fails or times out counts as matching the whole field. On Block the call is
+    blocked; on Watch the whole field is replaced, so later steps don't see it.
+  - A model that is missing or fails blocks the call when its step is set to **Block**. When the
+    step only **watches**, the failure is logged and the call goes on, and nothing that model would
+    have found is replaced. If a step 4 or 5 model is reached over the network, that model receives
+    the text unfiltered. Set a step to Block once you rely on it.
 - **Matched values are never logged** — only which step matched, and in which field.
 
 ---
