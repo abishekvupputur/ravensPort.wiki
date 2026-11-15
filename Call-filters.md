@@ -32,7 +32,7 @@ trust it).
   found**. A secret always stops the call at step 1. A match in step 2 or 3 stops it there when the
   step is set to Block; when the step only watches, the match is replaced with `[its name]` and the
   call goes on without it.
-- **Fails closed** — with two kinds of exception for steps that only watch:
+- **Fails closed**, with one exception for steps that only watch:
   - A profile that no longer exists always blocks the call.
   - A pattern that fails or times out counts as matching the whole field. On Block the call is
     blocked; on Watch the whole field is replaced, so later steps don't see it.
