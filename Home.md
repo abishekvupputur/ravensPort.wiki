@@ -14,6 +14,7 @@ lets you compose those servers into filtered, per-agent MCP endpoints.
 - [Setting up a route](Routes)
 - [API to MCP](API-to-MCP)
 - [MCP Funnel](MCP-Funnel)
+- [Call filters](Call-filters)
 - [Calling the proxy](Calling-the-proxy)
 - [Client certificates (mTLS)](Client-certificates)
 - [Settings and diagnostics](Settings-and-diagnostics)
@@ -38,6 +39,7 @@ RavensPort covers all three:
 |---|---|
 | **Routes** | Attach a live OAuth token to every request forwarded to an upstream. Your client never handles auth. |
 | **Funnels** | Pool several MCP servers behind one local endpoint and expose only the tools, resources, and prompts you pick. |
+| **Call filters** | Check what an agent sends before any server sees it: secrets, personal data, and calls that mean something you deny are blocked or logged. |
 | **API bridges** | Turn an API you already proxy into an MCP endpoint of your own, from a JSON manifest naming the operations worth offering. Calls go out through the route, so the credential is attached exactly as for any other request. |
 
 The result: point each agent at `http://127.0.0.1:5559/mcp/<name>` and it sees exactly the
@@ -48,6 +50,12 @@ spoke MCP, and plenty it could never reach on its own.
 ## Features
 
 - **MCP Funnel** — per-agent endpoints pooling multiple MCP servers with per-tool filtering
+- **Call filters** <sub><sup>new in 5.1.0</sup></sub> — five steps check every call before it leaves:
+  secrets (the gitleaks rule set plus stricter ones), personal data by editable patterns, personal
+  data by a local entity model (GLiNER), meaning by an embedding model, and statements you write,
+  answered with a probability by a zero-shot or Jev/Laya model. Set up as profiles and chosen per
+  route, bridge, funnel or upstream; runs on this PC on the CPU or a GPU; matched values are never
+  logged; see [Call filters](Call-filters)
 - **API to MCP** — turn an API you already proxy into an MCP endpoint from a JSON manifest: tools
   with JSON Schema arguments, several near-identical endpoints collapsed into one tool the model
   picks a variant of, plus prompts and skill documents. Each call goes out through the route you

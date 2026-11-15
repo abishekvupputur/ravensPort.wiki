@@ -80,6 +80,8 @@ reach a funnel — see [Calling the proxy](Calling-the-proxy#calling-the-proxy).
   shown on that source's row and in the log.
 - **Filtering is enforced on the call path**, not just the listing. A tool an agent learned before
   you unticked it is refused, and the call never reaches the upstream.
+- **Call filters** — choose a [filter profile](Call-filters) for the funnel, and optionally a
+  different one per upstream inside it; a call is checked before it reaches the upstream.
 - **Arguments are never logged.** Tool names and outcomes are; the values an agent passes are not.
 - `/mcp` is reserved, and a request that already passed through a funnel is refused rather than
   allowed to loop.

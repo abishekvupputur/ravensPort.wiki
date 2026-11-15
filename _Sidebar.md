@@ -5,6 +5,7 @@
 - [Setting up a route](Routes)
 - [API to MCP](API-to-MCP)
 - [MCP Funnel](MCP-Funnel)
+- [Call filters](Call-filters)
 - [Calling the proxy](Calling-the-proxy)
 - [Client certificates (mTLS)](Client-certificates)
 - [Settings and diagnostics](Settings-and-diagnostics)

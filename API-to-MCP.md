@@ -217,6 +217,8 @@ time that bridge is saved — same as any other item nothing refers to anymore.
   carry its credential.
 - **Responses are capped at 1 MB** and truncated with a note rather than being carried whole into
   an agent's context.
+- **Call filters** — choose a [filter profile](Call-filters) for the bridge, and every tool call is
+  checked before the upstream call is made.
 - **Arguments and response bodies are never logged.** The tool name and the status code are.
 - `/api-mcp` is reserved, and both MCP endpoints refuse a request that already passed through a
   bridge.

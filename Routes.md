@@ -9,6 +9,8 @@ upstream and (optionally) a credential → **Add route**.
   is just a local label. Turn it off only if the upstream expects that prefix in its own path.
 - The full local endpoint is shown ready to paste into a client config.
 - Routes can be disabled without deleting them.
+- **Filter profile:** choose a [filter profile](Call-filters) and every request on the route is
+  checked before it is forwarded; a blocked one gets `403` and never reaches the upstream.
 - Prefixes must be unique, and `/mcp` is reserved for funnel endpoints.
 - Upstream base URLs must be `https` except on localhost — the access token goes to every request
   forwarded there.
