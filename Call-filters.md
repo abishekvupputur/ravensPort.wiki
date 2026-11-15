@@ -28,8 +28,10 @@ trust it).
 **What is guaranteed:**
 
 - A Block ends the check at that step.
-- Whatever a step matched is replaced with `[its name]` before the next step reads the call. Steps
-  4 and 5, which may use an API, **never receive a secret or personal data that steps 1–3 found**.
+- Steps 4 and 5, which may use an API, **never receive a secret or personal data that steps 1–3
+  found**. A secret always stops the call at step 1. A match in step 2 or 3 stops it there when the
+  step is set to Block; when the step only watches, the match is replaced with `[its name]` and the
+  call goes on without it.
 - **Fails closed:** a missing or broken model, a pattern that does not compile, or a profile that no
   longer exists blocks the call.
 - **Matched values are never logged** — only which step matched, and in which field.
@@ -85,8 +87,9 @@ on the CPU and the activity log says so. For short calls the CPU is usually fast
 default.
 
 **APIs.** A model reached over the network shows a warning: every call that step checks — the
-tool's arguments, which can hold your files and messages — is sent to it, after steps 1–3 have
-replaced what they found. Use only an API you trust. Its key is an ordinary
+tool's arguments, which can hold your files and messages — is sent to it. Only what steps 1–3
+did not recognise goes out: a call they block never gets there, and a match on a step that only
+watches is replaced first. Anything those steps miss is sent as it is. Use only an API you trust. Its key is an ordinary
 [credential](Credentials) and stays in your password manager.
 
 **Writing statements for step 5.** Wording matters. *"This text is about sending money."* scored a
