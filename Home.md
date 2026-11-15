@@ -4,7 +4,7 @@ A tray-resident app for Windows, and experimentally for Linux, that runs a local
 `127.0.0.1`. It owns the OAuth2 flow and token lifecycle for upstream APIs and MCP servers, then
 lets you compose those servers into filtered, per-agent MCP endpoints.
 
-![A tour of RavensPort: sign in once, pool MCP servers into one endpoint per agent with MCP Funnel, and turn a REST API or OpenAPI spec into MCP tools with API to MCP](https://raw.githubusercontent.com/abishekvupputur/ravensPort/main/media/tour.gif)
+![A tour of RavensPort: sign in once, pool MCP servers into one endpoint per agent with MCP Funnel, check every call before it leaves with call filters, and turn a REST API or OpenAPI spec into MCP tools with API to MCP](https://raw.githubusercontent.com/abishekvupputur/ravensPort/main/media/tour.gif)
 
 ## Contents
 
