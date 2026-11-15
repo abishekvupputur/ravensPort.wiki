@@ -38,8 +38,9 @@ trust it).
     blocked; on Watch the whole field is replaced, so later steps don't see it.
   - A model that is missing or fails blocks the call when its step is set to **Block**. When the
     step only **watches**, the failure is logged and the call goes on, and nothing that model would
-    have found is replaced. If a step 4 or 5 model is reached over the network, that model receives
-    the text unfiltered. Set a step to Block once you rely on it.
+    have found is replaced. If the step 3 entity model fails, the names and addresses it would have
+    found reach steps 4–5 as they are, including a model there that is reached over the network.
+    Set a step to Block once you rely on it.
 - **Matched values are never logged** — only which step matched, and in which field.
 
 ---
