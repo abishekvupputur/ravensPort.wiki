@@ -79,6 +79,8 @@ named after the funnel, and the funnel points at it.
 ### Models
 
 Add models on the **Models** card, then pick them in a profile. Each has a **Test** button.
+[Setting up filter models](Filter-models) walks through downloading and adding GLiNER PII, Laya and
+a zero-shot model step by step.
 
 | Step | Kind | Examples |
 |---|---|---|
