@@ -116,7 +116,7 @@ stella-en-400M. These come with ONNX files ready to use:
 | [`BAAI/bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5) | 126 MB | Stronger than MiniLM at a similar size |
 | [`BAAI/bge-base-en-v1.5`](https://huggingface.co/BAAI/bge-base-en-v1.5) | 415 MB | Stronger again, slower |
 
-All three are English. For other languages, use `bge-m3` through Ollama (below): multilingual
+All three are English. For other languages, run `bge-m3` on a [local server](#through-a-local-server-llamacpp-lm-studio-or-ollama): multilingual
 models use a SentencePiece tokenizer, which RavensPort's ONNX runner doesn't read.
 `NovaSearch/stella_en_400M_v5` works but has no ONNX files, so it has to be exported first.
 
@@ -141,18 +141,47 @@ the same.
 
 Press **Add embedding model**, then **Test**.
 
-#### Through Ollama (or another API)
+#### Through a local server: llama.cpp, LM Studio or Ollama
 
-If Ollama already runs on this PC:
+A server on this PC runs models that RavensPort's ONNX runner can't, such as the multilingual
+**bge-m3**, without anything leaving the PC. Pick whichever you have; the first needs nothing else
+installed.
+
+**llama.cpp (no Ollama):**
+
+```powershell
+winget install ggml.llamacpp
+llama-server -hf ggml-org/bge-m3-Q8_0-GGUF --embeddings --port 8080
+```
+
+`-hf` downloads the model from Hugging Face on first start (about 600 MB) and keeps it. Other
+choices: `nomic-ai/nomic-embed-text-v1.5-GGUF` (English, smaller) or
+`ggml-org/embeddinggemma-300M-GGUF`. On Linux, use a
+[llama.cpp release](https://github.com/ggml-org/llama.cpp/releases) or build it yourself.
+`llama-server` has to keep running while RavensPort checks calls, for example from a scheduled task
+at logon.
+
+Add an embedding model with:
+
+| Field | Value |
+|---|---|
+| Where it runs | llama.cpp / OpenAI-compatible server |
+| API base URL | `http://127.0.0.1:8080/v1` (filled in) |
+| Model | `bge-m3` (llama-server serves the one model it loaded, whatever this says) |
+| API key | (none) |
+
+**LM Studio (no Ollama):** download an embedding model such as *bge-m3* or *nomic-embed-text* in
+LM Studio, start its local server (**Developer** → **Start Server**), and add it the same way with
+base URL `http://127.0.0.1:1234/v1` and the model name LM Studio shows.
+
+**Ollama:**
 
 ```powershell
 ollama pull nomic-embed-text      # or bge-m3 for many languages, mxbai-embed-large
 ```
 
-Add an embedding model with **Where it runs** *Ollama (local)*. The base URL
-`http://127.0.0.1:11434/v1` is filled in; set **Model** to `nomic-embed-text` and leave the API key
-empty. A llama.cpp server started with `--embeddings`, or LM Studio, works the same way as
-*llama.cpp / OpenAI-compatible server*.
+Add it with **Where it runs** *Ollama (local)*. The base URL `http://127.0.0.1:11434/v1` is filled
+in; set **Model** to `nomic-embed-text` and leave the API key empty.
 
 OpenAI and Voyage AI work too, with their API key added on the Credentials tab. RavensPort warns
 on these: every call step 4 checks is sent to that API (minus what steps 1–3 replaced), so use one
@@ -286,7 +315,7 @@ If the GPU cannot start a model, RavensPort runs it on the CPU and the [activity
 | What you see | What to do |
 |---|---|
 | *No spm.model or gliner_config.json in …* | Download them into the folder above `onnx\`, beside the model |
-| *No vocab.txt next to the model in …* | Point the embedding model at its folder, not at `onnx\model.onnx`; or the model has no BERT-style tokenizer, so use it through Ollama |
+| *No vocab.txt next to the model in …* | Point the embedding model at its folder, not at `onnx\model.onnx`; or the model has no BERT-style tokenizer, so run it on a local server (llama.cpp, LM Studio or Ollama) |
 | *No model.onnx in that folder or its onnx/ folder* | Point at the `.onnx` file itself, e.g. `…\onnx\model_fp16.onnx` |
 | *no rl_agent_config.json beside the model — is this a Laya export?* | Point at the export's checkpoint folder (`…\laya\multilingual`), not its parent |
 | *no tokenizer.json beside the model* | Download `tokenizer.json`; for Laya it may also sit in `tokenizer\` |
