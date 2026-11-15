@@ -6,6 +6,8 @@ CPU or a GPU. This page covers:
 
 - **[GLiNER PII](#gliner-pii--step-3-entities)**: finds names, addresses, phone numbers and the like
   (step 3, Entities)
+- **[Embedding models](#embedding-models--step-4-meaning)**: catch calls that mean something you
+  deny, taught by example (step 4, Meaning)
 - **[Laya](#laya--step-5-decision)**: answers your yes/no statements (step 5, Decision)
 - **[A zero-shot model](#a-zero-shot-model--step-5-decision)**: the simpler alternative for step 5
 
@@ -69,6 +71,99 @@ for**. **Use suggested labels** fills in a sensible set. Every label is a chance
 so keep to what you want stopped.
 
 It takes about 1.2 GB of RAM while RavensPort runs.
+
+---
+
+### Embedding models — step 4, Meaning
+
+An embedding model turns text into a vector, so texts that *mean* the same land close together.
+Step 4 compares each field of a call with what you deny, and blocks or logs the call when it comes
+close enough.
+
+#### Why use one
+
+- **You teach it by example.** Under **Deny calls that…**, **Examples to deny** and **Look-alikes
+  to allow**, you list what to stop (`rm -rf /`, `DROP TABLE users`) and what is fine although it
+  looks similar (`rm -rf ./build`, `SELECT * FROM users`). A text closer to an allowed look-alike
+  than to anything denied always goes through. That is the most direct way to fix a false alarm,
+  and step 5 has nothing like it.
+- **It doesn't depend on exact wording.** "wipe the disk", "erase everything on C:" and
+  `Remove-Item -Recurse C:\` all land near "delete files or whole disks". Step 5 needs carefully
+  worded statements; step 4 needs good examples.
+- **It is cheap.** Only the call's own text is embedded on each call; your deny and allow lists are
+  embedded once and kept. all-MiniLM-L6-v2 is 86 MB, and stella-en-400M-v5 measured about 70 ms per
+  call on a CPU.
+- **Scores you can read.** Closeness is measured against everyday text (file names, weather
+  questions, issue lists): 0 means "like an ordinary call", 1 means "identical to a deny entry".
+  **Try it** shows the score and which field and entry it came from, so the threshold is easy to
+  set.
+- **It runs wherever you already have one.** An ONNX model inside RavensPort, or Ollama, llama.cpp,
+  LM Studio, OpenAI or Voyage AI, with no export step.
+
+**What it can't do:** it measures similarity, not intent. "Don't delete anything" sits close to
+"delete files", and it can't weigh "deletes a temp file" against "deletes customer data". Step 5
+reasons about the call and handles those. Use step 4 to catch close copies of known-bad calls
+cheaply, and step 5 for judgement calls. Both can run in the same profile.
+
+#### An ONNX model in RavensPort
+
+Only models with a BERT-style tokenizer (a `vocab.txt`) are supported: MiniLM, bge, e5, gte,
+stella-en-400M. These come with ONNX files ready to use:
+
+| Model | Size | Notes |
+|---|---|---|
+| [`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) | 86 MB | Small and fast; a good first choice |
+| [`BAAI/bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5) | 126 MB | Stronger than MiniLM at a similar size |
+| [`BAAI/bge-base-en-v1.5`](https://huggingface.co/BAAI/bge-base-en-v1.5) | 415 MB | Stronger again, slower |
+
+All three are English. For other languages, use `bge-m3` through Ollama (below): multilingual
+models use a SentencePiece tokenizer, which RavensPort's ONNX runner doesn't read.
+`NovaSearch/stella_en_400M_v5` works but has no ONNX files, so it has to be exported first.
+
+**1. Download**, e.g. MiniLM:
+
+```powershell
+hf download sentence-transformers/all-MiniLM-L6-v2 onnx/model.onnx vocab.txt tokenizer_config.json 1_Pooling/config.json --local-dir C:\Models\all-MiniLM-L6-v2
+```
+
+`1_Pooling/config.json` tells RavensPort how to pool the model's output, and
+`tokenizer_config.json` whether it lowercases text. For bge, swap in its repo name; the files are
+the same.
+
+**2. Add it.** **Filters** tab → **Models** → *Embedding models (step 4)*:
+
+| Field | Value |
+|---|---|
+| Where it runs | ONNX model in RavensPort (local) |
+| Name | `MiniLM` |
+| Model file or folder | `C:\Models\all-MiniLM-L6-v2`. Use the **folder**: `vocab.txt` is looked for next to what you point at, so pointing at `onnx\model.onnx` won't find it |
+| Runs on | CPU |
+
+Press **Add embedding model**, then **Test**.
+
+#### Through Ollama (or another API)
+
+If Ollama already runs on this PC:
+
+```powershell
+ollama pull nomic-embed-text      # or bge-m3 for many languages, mxbai-embed-large
+```
+
+Add an embedding model with **Where it runs** *Ollama (local)*. The base URL
+`http://127.0.0.1:11434/v1` is filled in; set **Model** to `nomic-embed-text` and leave the API key
+empty. A llama.cpp server started with `--embeddings`, or LM Studio, works the same way as
+*llama.cpp / OpenAI-compatible server*.
+
+OpenAI and Voyage AI work too, with their API key added on the Credentials tab. RavensPort warns
+on these: every call step 4 checks is sent to that API (minus what steps 1–3 replaced), so use one
+only if you trust it with your agents' calls.
+
+#### Using it
+
+In a profile, set **4 · Meaning**, pick the model, and fill in the three lists. Write examples as
+plain text, not as tool-call JSON; examples count for more than descriptions. Start on **Watch**,
+check your own calls with **Try it**, and adjust the threshold (empty follows the level: Relaxed
+0.55, Balanced 0.40, Strict 0.25) before switching to Block.
 
 ---
 
@@ -191,6 +286,7 @@ If the GPU cannot start a model, RavensPort runs it on the CPU and the [activity
 | What you see | What to do |
 |---|---|
 | *No spm.model or gliner_config.json in …* | Download them into the folder above `onnx\`, beside the model |
+| *No vocab.txt next to the model in …* | Point the embedding model at its folder, not at `onnx\model.onnx`; or the model has no BERT-style tokenizer, so use it through Ollama |
 | *No model.onnx in that folder or its onnx/ folder* | Point at the `.onnx` file itself, e.g. `…\onnx\model_fp16.onnx` |
 | *no rl_agent_config.json beside the model — is this a Laya export?* | Point at the export's checkpoint folder (`…\laya\multilingual`), not its parent |
 | *no tokenizer.json beside the model* | Download `tokenizer.json`; for Laya it may also sit in `tokenizer\` |
